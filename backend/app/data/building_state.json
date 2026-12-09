@@ -1,0 +1,559 @@
+{
+  "floors": {
+    "floor-1": {
+      "id": "floor-1",
+      "width": 1180.0,
+      "height": 480.0,
+      "zones": [
+        {
+          "id": "z-scrc-3",
+          "name": "Scrc Room 3",
+          "code": "SCRC-03",
+          "type": "Smart Research Lab",
+          "floor_id": "floor-1",
+          "temperature_c": 22.4,
+          "humidity_pct": 46.0,
+          "co2_ppm": 435,
+          "occupancy": 12,
+          "x": 40.0,
+          "y": 40.0,
+          "w": 340.0,
+          "h": 160.0,
+          "layout_image": null,
+          "devices": {
+            "hvac": false,
+            "lighting": true,
+            "ventilation": false
+          },
+          "appliances": [
+            {
+              "id": "app-scrc3-light",
+              "name": "L1",
+              "type": "light",
+              "status": true,
+              "power_w": 120,
+              "in_room": true,
+              "x": 298.0,
+              "y": 107.0,
+              "hardware": {
+                "id": "6aa12de34a0effb37c81c0f0",
+                "ud_id": "6aa12de34a0effb37c81c0ec",
+                "switch_no": 1
+              }
+            },
+            {
+              "id": "app-scrc3-light2",
+              "name": "L2",
+              "type": "light",
+              "status": true,
+              "power_w": 120,
+              "in_room": true,
+              "x": 224.0,
+              "y": 111.0,
+              "hardware": {
+                "id": "6aa12de34a0effb37c81c0f4",
+                "ud_id": "6aa12de34a0effb37c81c0ec",
+                "switch_no": 2
+              }
+            },
+            {
+              "id": "app-scrc3-ac",
+              "name": "AC",
+              "type": "ac",
+              "status": false,
+              "power_w": 1500,
+              "in_room": true,
+              "x": 252.0,
+              "y": 280.0
+            },
+            {
+              "id": "app-scrc3-fans",
+              "name": "F1",
+              "type": "fan",
+              "status": false,
+              "power_w": 75,
+              "in_room": true,
+              "x": 343.0,
+              "y": 323.0,
+              "hardware": {
+                "id": "6aa12de34a0effb37c81c110",
+                "ud_id": "6aa12de34a0effb37c81c0ec",
+                "switch_no": 9
+              }
+            },
+            {
+              "id": "app-scrc3-fans2",
+              "name": "F2",
+              "type": "fan",
+              "status": false,
+              "power_w": 75,
+              "in_room": false,
+              "x": null,
+              "y": null,
+              "hardware": {
+                "id": "6aa12de34a0effb37c81c0f8",
+                "ud_id": "6aa12de34a0effb37c81c0ec",
+                "switch_no": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "z-scrc-6",
+          "name": "Scrc Room 6",
+          "code": "SCRC-06",
+          "type": "Qualcomm Edge AI & Smart Building Lab",
+          "floor_id": "floor-1",
+          "temperature_c": 21.8,
+          "humidity_pct": 48.0,
+          "co2_ppm": 480,
+          "occupancy": 16,
+          "x": 420.0,
+          "y": 40.0,
+          "w": 340.0,
+          "h": 160.0,
+          "layout_image": null,
+          "devices": {
+            "hvac": false,
+            "lighting": true,
+            "ventilation": true
+          },
+          "appliances": [
+            {
+              "id": "app-scrc6-light",
+              "name": "L1",
+              "type": "light",
+              "status": true,
+              "power_w": 140,
+              "in_room": true,
+              "x": 235.0,
+              "y": 123.0,
+              "hardware": {
+                "id": "6a7c09385a4f7f2d0fe70d23",
+                "ud_id": "6a7c09385a4f7f2d0fe70d20",
+                "switch_no": 1
+              }
+            },
+            {
+              "id": "app-scrc6-light2",
+              "name": "L2",
+              "type": "light",
+              "status": true,
+              "power_w": 140,
+              "in_room": true,
+              "x": 440.0,
+              "y": 105.0,
+              "hardware": {
+                "id": "6a7c09385a4f7f2d0fe70d2c",
+                "ud_id": "6a7c09385a4f7f2d0fe70d20",
+                "switch_no": 4
+              }
+            },
+            {
+              "id": "app-scrc6-light3",
+              "name": "L3",
+              "type": "light",
+              "status": true,
+              "power_w": 60,
+              "in_room": true,
+              "x": 184.0,
+              "y": 281.0,
+              "hardware": {
+                "id": "6a855c74b6993bfa675049e1",
+                "ud_id": "6a855c74b6993bfa675049de",
+                "switch_no": 1
+              }
+            },
+            {
+              "id": "app-scrc6-ac",
+              "name": "AC",
+              "type": "ac",
+              "status": false,
+              "power_w": 1800,
+              "in_room": false,
+              "x": null,
+              "y": null
+            },
+            {
+              "id": "app-scrc6-fans",
+              "name": "F1",
+              "type": "fan",
+              "status": true,
+              "power_w": 85,
+              "in_room": true,
+              "x": 350.0,
+              "y": 220.0,
+              "hardware": {
+                "id": "6a7c09385a4f7f2d0fe70d26",
+                "ud_id": "6a7c09385a4f7f2d0fe70d20",
+                "switch_no": 2
+              }
+            },
+            {
+              "id": "app-scrc6-fans2",
+              "name": "F2",
+              "type": "fan",
+              "status": false,
+              "power_w": 85,
+              "in_room": false,
+              "x": null,
+              "y": null,
+              "hardware": {
+                "id": "6a7c09385a4f7f2d0fe70d29",
+                "ud_id": "6a7c09385a4f7f2d0fe70d20",
+                "switch_no": 3
+              }
+            }
+          ]
+        },
+        {
+          "id": "z-scrc-4",
+          "name": "Scrc Room 4",
+          "code": "SCRC-04",
+          "type": "Collaboration & Meeting",
+          "floor_id": "floor-1",
+          "temperature_c": 22.8,
+          "humidity_pct": 45.0,
+          "co2_ppm": 450,
+          "occupancy": 8,
+          "x": 40.0,
+          "y": 280.0,
+          "w": 340.0,
+          "h": 160.0,
+          "layout_image": null,
+          "devices": {
+            "hvac": false,
+            "lighting": false,
+            "ventilation": false
+          },
+          "appliances": [
+            {
+              "id": "app-scrc4-light",
+              "name": "L1",
+              "type": "light",
+              "status": false,
+              "power_w": 100,
+              "in_room": true,
+              "x": 94.0,
+              "y": 76.0
+            },
+            {
+              "id": "app-scrc4-ac",
+              "name": "AC",
+              "type": "ac",
+              "status": false,
+              "power_w": 1500,
+              "in_room": false,
+              "x": null,
+              "y": null
+            },
+            {
+              "id": "app-scrc4-fans",
+              "name": "F1",
+              "type": "fan",
+              "status": false,
+              "power_w": 75,
+              "in_room": false,
+              "x": null,
+              "y": null
+            },
+            {
+              "id": "app-dev-022ad0",
+              "name": "L2",
+              "type": "light",
+              "status": false,
+              "power_w": 120,
+              "in_room": false,
+              "x": null,
+              "y": null
+            },
+            {
+              "id": "app-dev-f4bc18",
+              "name": "F2",
+              "type": "fan",
+              "status": false,
+              "power_w": 75,
+              "in_room": false,
+              "x": null,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "z-5g",
+          "name": "5G Room",
+          "code": "5G-LAB",
+          "type": "5G Infrastructure & Testbed",
+          "floor_id": "floor-1",
+          "temperature_c": 19.5,
+          "humidity_pct": 42.0,
+          "co2_ppm": 410,
+          "occupancy": 4,
+          "x": 420.0,
+          "y": 280.0,
+          "w": 340.0,
+          "h": 160.0,
+          "layout_image": null,
+          "devices": {
+            "hvac": false,
+            "lighting": false,
+            "ventilation": false
+          },
+          "appliances": [
+            {
+              "id": "app-5g-light",
+              "name": "L1",
+              "type": "light",
+              "status": false,
+              "power_w": 160,
+              "in_room": false,
+              "x": null,
+              "y": null
+            },
+            {
+              "id": "app-5g-ac",
+              "name": "AC",
+              "type": "ac",
+              "status": false,
+              "power_w": 2200,
+              "in_room": false,
+              "x": null,
+              "y": null
+            },
+            {
+              "id": "app-5g-fans",
+              "name": "F1",
+              "type": "fan",
+              "status": false,
+              "power_w": 110,
+              "in_room": false,
+              "x": null,
+              "y": null
+            }
+          ]
+        },
+        {
+          "id": "z-room-d3470e03c5ce",
+          "name": "Office room",
+          "code": "ROOM-01",
+          "type": "Custom Room",
+          "floor_id": "floor-1",
+          "temperature_c": 22.0,
+          "humidity_pct": 45.0,
+          "co2_ppm": 450,
+          "occupancy": 0,
+          "x": 800.0,
+          "y": 40.0,
+          "w": 340.0,
+          "h": 160.0,
+          "layout_image": "z-room-d3470e03c5ce.png",
+          "devices": {
+            "hvac": false,
+            "lighting": false,
+            "ventilation": false
+          },
+          "appliances": [
+            {
+              "id": "app-dev-d6c66a",
+              "name": "L1",
+              "type": "light",
+              "status": false,
+              "power_w": 120,
+              "in_room": true,
+              "x": 223.0,
+              "y": 109.0
+            },
+            {
+              "id": "app-dev-0d7ecf",
+              "name": "F1",
+              "type": "fan",
+              "status": false,
+              "power_w": 75,
+              "in_room": false,
+              "x": null,
+              "y": null
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "devices": {
+    "dev-scrc3-ac": {
+      "id": "dev-scrc3-ac",
+      "name": "AC",
+      "type": "hvac",
+      "zone_id": "z-scrc-3",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 252.0,
+      "y": 280.0,
+      "reading": "OFF"
+    },
+    "dev-scrc3-lights": {
+      "id": "dev-scrc3-lights",
+      "name": "L1",
+      "type": "lighting",
+      "zone_id": "z-scrc-3",
+      "floor_id": "floor-1",
+      "status": "active",
+      "x": 298.0,
+      "y": 107.0,
+      "reading": "ON"
+    },
+    "dev-scrc3-fans": {
+      "id": "dev-scrc3-fans",
+      "name": "F1",
+      "type": "fan",
+      "zone_id": "z-scrc-3",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 343.0,
+      "y": 323.0,
+      "reading": "OFF"
+    },
+    "dev-scrc6-ac": {
+      "id": "dev-scrc6-ac",
+      "name": "AC",
+      "type": "hvac",
+      "zone_id": "z-scrc-6",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 221.0,
+      "y": 216.0,
+      "reading": "OFF"
+    },
+    "dev-scrc6-lights": {
+      "id": "dev-scrc6-lights",
+      "name": "L1",
+      "type": "lighting",
+      "zone_id": "z-scrc-6",
+      "floor_id": "floor-1",
+      "status": "active",
+      "x": 235.0,
+      "y": 123.0,
+      "reading": "ON"
+    },
+    "dev-scrc6-fans": {
+      "id": "dev-scrc6-fans",
+      "name": "F1",
+      "type": "fan",
+      "zone_id": "z-scrc-6",
+      "floor_id": "floor-1",
+      "status": "active",
+      "x": 195.0,
+      "y": 293.0,
+      "reading": "ON"
+    },
+    "dev-scrc4-ac": {
+      "id": "dev-scrc4-ac",
+      "name": "AC",
+      "type": "hvac",
+      "zone_id": "z-scrc-4",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 95.0,
+      "y": 350.0,
+      "reading": "OFF"
+    },
+    "dev-scrc4-lights": {
+      "id": "dev-scrc4-lights",
+      "name": "L1",
+      "type": "lighting",
+      "zone_id": "z-scrc-4",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 94.0,
+      "y": 76.0,
+      "reading": "OFF"
+    },
+    "dev-scrc4-fans": {
+      "id": "dev-scrc4-fans",
+      "name": "F1",
+      "type": "fan",
+      "zone_id": "z-scrc-4",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 285.0,
+      "y": 350.0,
+      "reading": "OFF"
+    },
+    "dev-5g-ac": {
+      "id": "dev-5g-ac",
+      "name": "AC",
+      "type": "hvac",
+      "zone_id": "z-5g",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 475.0,
+      "y": 350.0,
+      "reading": "OFF"
+    },
+    "dev-5g-lights": {
+      "id": "dev-5g-lights",
+      "name": "L1",
+      "type": "lighting",
+      "zone_id": "z-5g",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 570.0,
+      "y": 350.0,
+      "reading": "OFF"
+    },
+    "dev-5g-fans": {
+      "id": "dev-5g-fans",
+      "name": "F1",
+      "type": "fan",
+      "zone_id": "z-5g",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 665.0,
+      "y": 350.0,
+      "reading": "OFF"
+    },
+    "dev-d6c66a": {
+      "id": "dev-d6c66a",
+      "name": "L1",
+      "type": "lighting",
+      "zone_id": "z-room-d3470e03c5ce",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 223.0,
+      "y": 109.0,
+      "reading": "OFF"
+    },
+    "dev-0d7ecf": {
+      "id": "dev-0d7ecf",
+      "name": "F1",
+      "type": "fan",
+      "zone_id": "z-room-d3470e03c5ce",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 228.0,
+      "y": 114.0,
+      "reading": "OFF"
+    },
+    "dev-022ad0": {
+      "id": "dev-022ad0",
+      "name": "L2",
+      "type": "lighting",
+      "zone_id": "z-scrc-4",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 117.0,
+      "y": 106.0,
+      "reading": "OFF"
+    },
+    "dev-f4bc18": {
+      "id": "dev-f4bc18",
+      "name": "F2",
+      "type": "fan",
+      "zone_id": "z-scrc-4",
+      "floor_id": "floor-1",
+      "status": "inactive",
+      "x": 144.0,
+      "y": 91.0,
+      "reading": "OFF"
+    }
+  }
+}
