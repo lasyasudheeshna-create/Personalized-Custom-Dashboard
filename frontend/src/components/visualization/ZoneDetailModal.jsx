@@ -1,6 +1,9 @@
 import React from 'react';
-import { X, Thermometer, Droplets, Wind, Users, Power, Lightbulb, Fan, Star } from 'lucide-react';
+import { X, Thermometer, Droplets, Wind, Users, Power, Star } from 'lucide-react';
 import Badge from '../common/Badge';
+import BulbSymbol from '../common/BulbSymbol';
+import FanSymbol from '../common/FanSymbol';
+import AcSymbol from '../common/AcSymbol';
 
 export function ZoneDetailModal({
   zone,
@@ -129,7 +132,7 @@ export function ZoneDetailModal({
                         : 'bg-slate-800 text-slate-500'
                     }`}
                   >
-                    <Power className="w-4 h-4" />
+                    <AcSymbol className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="text-sm font-medium text-slate-200">Air Conditioning (HVAC)</div>
@@ -160,7 +163,7 @@ export function ZoneDetailModal({
                         : 'bg-slate-800 text-slate-500'
                     }`}
                   >
-                    <Lightbulb className="w-4 h-4" />
+                    <BulbSymbol className="w-4 h-4" />
                   </div>
                   <div>
                     <div className="text-sm font-medium text-slate-200">Zone Lighting</div>
@@ -191,7 +194,7 @@ export function ZoneDetailModal({
                         : 'bg-slate-800 text-slate-500'
                     }`}
                   >
-                    <Fan className="w-4 h-4" />
+                    <FanSymbol className="w-4 h-4" spinning={Boolean(zone.devices?.ventilation)} />
                   </div>
                   <div>
                     <div className="text-sm font-medium text-slate-200">Ventilation / Purifier</div>

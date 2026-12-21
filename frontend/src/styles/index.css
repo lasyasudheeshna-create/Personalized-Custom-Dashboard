@@ -57,6 +57,14 @@ svg path {
   background-size: 20px 20px;
 }
 
+/* Light Clean Blueprint Grid */
+.blueprint-grid-light {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(rgba(59, 130, 246, 0.18) 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+}
+
 /* Custom dark scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
@@ -90,5 +98,12 @@ svg path {
   animation: spin-slow 0.85s linear infinite;
   transform-box: view-box;
   transform-origin: 12px 12px;
+  will-change: transform;
+}
+
+.animate-spin-fan-local {
+  animation: spin-slow 0.85s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
   will-change: transform;
 }

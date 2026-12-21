@@ -1,5 +1,6 @@
 import copy
 import json
+import re
 import uuid
 from pathlib import Path
 from typing import Dict, List, Optional, Any, Tuple
@@ -19,9 +20,22 @@ from app.schemas.building import (
     AppliancePlacementResponse,
     CreateRoomRequest,
 )
+from app.schemas.labview import (
+    DemoRoomLayoutItem,
+    DemoRoomPlacementRequest,
+    LabVIEWControlRequest,
+    LabVIEWStatusResponse,
+)
+
+DEMO_ROOM_DEFAULT_COORDS: Dict[str, Dict[str, float]] = {
+    "light": {"x": 350.0, "y": 195.0},
+    "fan": {"x": 225.0, "y": 125.0},
+    "ac": {"x": 480.0, "y": 95.0},
+}
 
 BUILDING_STATE_FILE = Path(__file__).resolve().parent.parent / "data" / "building_state.json"
 ROOM_LAYOUTS_DIR = BUILDING_STATE_FILE.parent / "room_layouts"
+DEMO_LAYOUTS_DIR = BUILDING_STATE_FILE.parent / "demo_layouts"
 ROOM_LAYOUT_EXTENSIONS = {"png", "jpg", "webp", "svg"}
 
 DEFAULT_ROOM_COORDS: Dict[str, Dict[str, Dict[str, float]]] = {
@@ -106,6 +120,51 @@ DEFAULT_APPLIANCE_HARDWARE_BY_NAME: Dict[Tuple[str, str], Dict[str, Any]] = {
     ("z-scrc-3", "L2"): DEFAULT_APPLIANCE_HARDWARE[("z-scrc-3", "app-scrc3-light2")],
     ("z-scrc-3", "F1"): DEFAULT_APPLIANCE_HARDWARE[("z-scrc-3", "app-scrc3-fans")],
     ("z-scrc-3", "F2"): DEFAULT_APPLIANCE_HARDWARE[("z-scrc-3", "app-scrc3-fans2")],
+}
+
+# Hardware mappings for custom Demo Dashboard room layouts
+_SCRC3_DEMO_LIGHT1_HW: Dict[str, Any] = {
+    "id": "6aa12de34a0effb37c81c0f0",
+    "ud_id": "6aa12de34a0effb37c81c0ec",
+    "switch_no": 1,
+}
+_SCRC3_DEMO_LIGHT2_HW: Dict[str, Any] = {
+    "id": "6aa12de34a0effb37c81c0f4",
+    "ud_id": "6aa12de34a0effb37c81c0ec",
+    "switch_no": 2,
+}
+_SCRC3_DEMO_FAN1_HW: Dict[str, Any] = {
+    "id": "6aa12de34a0effb37c81c110",
+    "ud_id": "6aa12de34a0effb37c81c0ec",
+    "switch_no": 9,
+}
+_SCRC3_DEMO_FAN2_HW: Dict[str, Any] = {
+    "id": "6aa12de34a0effb37c81c0f8",
+    "ud_id": "6aa12de34a0effb37c81c0ec",
+    "switch_no": 3,
+}
+_SCRC3_DEMO_LAYOUT_KEYS = ("scrc room3", "scrc room 3", "layout-ac5e91f6")
+_SCRC3_DEMO_NAME_HARDWARE_MAP: Dict[str, Dict[str, Any]] = {
+    "light 1": _SCRC3_DEMO_LIGHT1_HW,
+    "l1": _SCRC3_DEMO_LIGHT1_HW,
+    "light front": _SCRC3_DEMO_LIGHT1_HW,
+    "light 2": _SCRC3_DEMO_LIGHT2_HW,
+    "l2": _SCRC3_DEMO_LIGHT2_HW,
+    "light back": _SCRC3_DEMO_LIGHT2_HW,
+    "fan 1": _SCRC3_DEMO_FAN1_HW,
+    "f1": _SCRC3_DEMO_FAN1_HW,
+    "fan front": _SCRC3_DEMO_FAN1_HW,
+    "f1 (fan front)": _SCRC3_DEMO_FAN1_HW,
+    "fan 2": _SCRC3_DEMO_FAN2_HW,
+    "f2": _SCRC3_DEMO_FAN2_HW,
+    "fan back": _SCRC3_DEMO_FAN2_HW,
+    "f2 (fan back)": _SCRC3_DEMO_FAN2_HW,
+}
+DEMO_LAYOUT_HARDWARE_MAP: Dict[Tuple[str, str], Dict[str, Any]] = {
+    **{(layout_key, "app-demo-light-1"): _SCRC3_DEMO_LIGHT1_HW for layout_key in _SCRC3_DEMO_LAYOUT_KEYS},
+    **{(layout_key, "app-demo-light-2"): _SCRC3_DEMO_LIGHT2_HW for layout_key in _SCRC3_DEMO_LAYOUT_KEYS},
+    **{(layout_key, "app-demo-fan-1"): _SCRC3_DEMO_FAN1_HW for layout_key in _SCRC3_DEMO_LAYOUT_KEYS},
+    **{(layout_key, "app-demo-fan-2"): _SCRC3_DEMO_FAN2_HW for layout_key in _SCRC3_DEMO_LAYOUT_KEYS},
 }
 
 
@@ -446,7 +505,45 @@ class BuildingService:
             ),
         }
 
+        self._demo_room: Dict[str, Any] = self._default_demo_room()
+
         self._load_state()
+
+    def _default_demo_appliances(self) -> List[Dict[str, Any]]:
+        return [
+            {"id": "app-demo-light-1", "device_code": "LD-001", "name": "Light 1", "type": "light", "status": True, "power_w": 100, "in_room": True, "x": 185.0, "y": 185.0},
+            {"id": "app-demo-light-2", "device_code": "LD-002", "name": "Light 2", "type": "light", "status": False, "power_w": 100, "in_room": True, "x": 445.0, "y": 185.0},
+            {"id": "app-demo-fan-1", "device_code": "FN-001", "name": "Fan 1", "type": "fan", "status": False, "power_w": 75, "in_room": True, "x": 335.0, "y": 195.0},
+            {"id": "app-demo-ac-1", "device_code": "AC-001", "name": "AC 1", "type": "ac", "status": False, "power_w": 1500, "in_room": True, "x": 505.0, "y": 58.0},
+        ]
+
+    def _default_demo_room(self) -> Dict[str, Any]:
+        starter = self._default_demo_appliances()
+        return {
+            "id": "z-demo-room",
+            "name": "Demo Room",
+            "code": "DEMO-01",
+            "type": "LabVIEW Interactive Demo Room",
+            "layout_preset": "2d",
+            "active_layout_id": "default",
+            "custom_layouts": [],
+            "default_appliances": copy.deepcopy(starter),
+            "temperature_c": 24.0,
+            "humidity_pct": 62,
+            "co2_ppm": 612,
+            "appliances": starter,
+        }
+
+    def _sync_active_demo_layout_storage(self) -> None:
+        active_id = self._demo_room.get("active_layout_id", "default")
+        current_apps = copy.deepcopy(self._demo_room.get("appliances", []))
+        if active_id == "default":
+            self._demo_room["default_appliances"] = current_apps
+            return
+        for layout in self._demo_room.get("custom_layouts", []):
+            if layout.get("id") == active_id:
+                layout["appliances"] = current_apps
+                return
 
     def _load_state(self) -> None:
         """Load persisted floor/zone/appliance state from JSON if available."""
@@ -512,12 +609,37 @@ class BuildingService:
                     did: IoTDeviceSchema(**ddata)
                     for did, ddata in devices_data.items()
                 }
+            saved_demo = data.get("demo_room")
+            if isinstance(saved_demo, dict):
+                if saved_demo.get("layout_preset") in ("2d", "3d"):
+                    self._demo_room["layout_preset"] = saved_demo["layout_preset"]
+                saved_custom = saved_demo.get("custom_layouts")
+                if isinstance(saved_custom, list):
+                    self._demo_room["custom_layouts"] = [
+                        l for l in saved_custom if isinstance(l, dict) and l.get("id") and l.get("image_filename")
+                    ]
+                saved_default_apps = saved_demo.get("default_appliances")
+                if isinstance(saved_default_apps, list):
+                    self._demo_room["default_appliances"] = saved_default_apps
+                saved_active_id = saved_demo.get("active_layout_id", "default")
+                valid_ids = {"default"} | {l["id"] for l in self._demo_room["custom_layouts"]}
+                self._demo_room["active_layout_id"] = saved_active_id if saved_active_id in valid_ids else "default"
+
+                saved_apps = saved_demo.get("appliances")
+                has_modern_schema = isinstance(saved_apps, list) and (
+                    len(saved_apps) == 0 or any(isinstance(a, dict) and a.get("device_code") for a in saved_apps)
+                )
+                if has_modern_schema:
+                    self._demo_room["appliances"] = saved_apps
+                elif self._demo_room["active_layout_id"] == "default":
+                    self._demo_room["appliances"] = copy.deepcopy(self._demo_room["default_appliances"])
         except Exception:
             pass
 
     def _save_state(self) -> None:
         """Persist current building floor/zone/appliance state to JSON."""
         try:
+            self._sync_active_demo_layout_storage()
             BUILDING_STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
             payload = {
                 "floors": {
@@ -550,6 +672,7 @@ class BuildingService:
                     for fid, fl in self._floors.items()
                 },
                 "devices": {did: dev.model_dump() for did, dev in self._devices.items()},
+                "demo_room": self._demo_room,
             }
             BUILDING_STATE_FILE.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         except OSError as exc:
@@ -1207,6 +1330,425 @@ class BuildingService:
             new_state=state,
             message=f"Zone '{zone_id}' not found",
         )
+
+    def _get_active_demo_layout_name(self) -> str:
+        active_id = self._demo_room.get("active_layout_id", "default")
+        if active_id == "default":
+            return self._demo_room.get("name", "Demo Room")
+        for layout in self._demo_room.get("custom_layouts", []):
+            if layout.get("id") == active_id:
+                return layout.get("name", "Custom Room")
+        return self._demo_room.get("name", "Demo Room")
+
+    def _ensure_demo_appliance_hardware(self, app: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+        hw = app.get("hardware")
+        if isinstance(hw, dict) and hw.get("id") and hw.get("ud_id") and hw.get("switch_no") is not None:
+            return hw
+        active_id = str(self._demo_room.get("active_layout_id", "default")).strip().lower()
+        active_name = re.sub(r"\s+", " ", self._get_active_demo_layout_name().strip().lower())
+        app_id = str(app.get("id", "")).strip()
+        app_name = re.sub(r"\s+", " ", str(app.get("name", "")).strip().lower())
+        mapped = (
+            DEMO_LAYOUT_HARDWARE_MAP.get((active_id, app_id))
+            or DEMO_LAYOUT_HARDWARE_MAP.get((active_name, app_id))
+            or (
+                _SCRC3_DEMO_NAME_HARDWARE_MAP.get(app_name)
+                if active_id in _SCRC3_DEMO_LAYOUT_KEYS or active_name in _SCRC3_DEMO_LAYOUT_KEYS
+                else None
+            )
+        )
+        if mapped:
+            app["hardware"] = copy.deepcopy(mapped)
+            return app["hardware"]
+        return None
+
+    def get_demo_room_status(self, hardware_sync: Optional[Any] = None) -> LabVIEWStatusResponse:
+        """Build Demo Room status payload formatted for both UI and LabVIEW HTTP Client VIs."""
+        apps = self._demo_room.get("appliances", [])
+        for app in apps:
+            if isinstance(app, dict):
+                self._ensure_demo_appliance_hardware(app)
+        lights = [a for a in apps if str(a.get("type", "")).lower() == "light"]
+        fans = [a for a in apps if str(a.get("type", "")).lower() == "fan"]
+        acs = [a for a in apps if str(a.get("type", "")).lower() == "ac"]
+
+        light1_on = bool(lights[0].get("status")) if len(lights) > 0 else False
+        light2_on = bool(lights[1].get("status")) if len(lights) > 1 else False
+        fan_on = any(bool(a.get("status")) for a in fans)
+        ac_on = any(bool(a.get("status")) for a in acs)
+
+        light_w = sum(int(a.get("power_w") or 100) for a in lights if a.get("status"))
+        fan_w = sum(int(a.get("power_w") or 75) for a in fans if a.get("status"))
+        ac_w = sum(int(a.get("power_w") or 1500) for a in acs if a.get("status"))
+        other_w = sum(
+            int(a.get("power_w") or 0)
+            for a in apps
+            if a.get("status") and str(a.get("type", "")).lower() not in ("light", "fan", "ac")
+        )
+        total_w = light_w + fan_w + ac_w + other_w
+        window_open = any(
+            bool(a.get("status")) for a in apps if str(a.get("type", "")).lower() == "window"
+        )
+
+        temp_c = 24.0 - (2.0 if ac_on else 0.0) - (0.5 if fan_on else 0.0) - (0.4 if window_open else 0.0)
+        humidity_pct = 62 - (6 if ac_on else 0)
+        co2_ppm = 612 - (48 if fan_on else 0) - (55 if window_open else 0)
+        energy_kwh = round(12.5 + (total_w / 1000.0) * 0.4, 1)
+
+        active_layout_id = self._demo_room.get("active_layout_id", "default")
+        custom_layouts = self._demo_room.get("custom_layouts", [])
+        layouts = [
+            DemoRoomLayoutItem(
+                id="default",
+                name="Demo Room",
+                is_custom=False,
+                image_url=None,
+            )
+        ]
+        active_layout_name = "Demo Room"
+        active_layout_image: Optional[str] = None
+        for layout in custom_layouts:
+            lid = layout.get("id")
+            if not lid:
+                continue
+            img_url = f"/demo-room/layouts/{lid}/image"
+            layouts.append(
+                DemoRoomLayoutItem(
+                    id=lid,
+                    name=layout.get("name", "Custom Room"),
+                    is_custom=True,
+                    image_url=img_url,
+                )
+            )
+            if lid == active_layout_id:
+                active_layout_name = layout.get("name", "Custom Room")
+                active_layout_image = img_url
+
+        return LabVIEWStatusResponse(
+            room_id=self._demo_room.get("id", "z-demo-room"),
+            room_name=self._demo_room.get("name", "Demo Room"),
+            code=self._demo_room.get("code", "DEMO-01"),
+            layout_preset=self._demo_room.get("layout_preset", "2d"),
+            active_layout_id=active_layout_id,
+            active_layout_name=active_layout_name,
+            active_layout_image=active_layout_image,
+            layouts=layouts,
+            light=light1_on,
+            light2=light2_on,
+            fan=fan_on,
+            ac=ac_on,
+            light_power_w=light_w,
+            fan_power_w=fan_w,
+            ac_power_w=ac_w,
+            total_power_w=total_w,
+            active_count=sum(1 for a in apps if a.get("status")),
+            temperature_c=round(temp_c, 1),
+            humidity_pct=int(humidity_pct),
+            co2_ppm=int(co2_ppm),
+            energy_kwh=energy_kwh,
+            water_l=245,
+            appliances=copy.deepcopy(apps),
+            hardware_sync=hardware_sync,
+        )
+
+    def _set_demo_channel(self, channel_type: str, target_state: bool) -> List[Dict[str, Any]]:
+        hw_results: List[Dict[str, Any]] = []
+        for app in self._demo_room.get("appliances", []):
+            if str(app.get("type", "")).lower() == channel_type:
+                app["status"] = bool(target_state)
+                if target_state and not app.get("in_room"):
+                    app["in_room"] = True
+                    if app.get("x") is None or app.get("y") is None:
+                        coords = DEMO_ROOM_DEFAULT_COORDS.get(channel_type, {"x": 340.0, "y": 195.0})
+                        app["x"] = coords["x"]
+                        app["y"] = coords["y"]
+                self._ensure_demo_appliance_hardware(app)
+                hw = self._dispatch_hardware_for_appliance(app, bool(target_state))
+                if hw is not None:
+                    hw_results.append({"appliance_id": app.get("id"), **hw})
+        return hw_results
+
+    def control_labview_demo(self, payload: LabVIEWControlRequest) -> LabVIEWStatusResponse:
+        """Apply boolean channel updates sent by NI LabVIEW POST.vi or Master Controls."""
+        apps = self._demo_room.get("appliances", [])
+        lights = [a for a in apps if str(a.get("type", "")).lower() == "light"]
+        hw_results: List[Dict[str, Any]] = []
+        if payload.all is not None:
+            for app in apps:
+                app["status"] = bool(payload.all)
+                self._ensure_demo_appliance_hardware(app)
+                hw = self._dispatch_hardware_for_appliance(app, bool(payload.all))
+                if hw is not None:
+                    hw_results.append({"appliance_id": app.get("id"), **hw})
+        if payload.light is not None:
+            hw_results.extend(self._set_demo_channel("light", payload.light))
+        if payload.light1 is not None and len(lights) > 0:
+            lights[0]["status"] = bool(payload.light1)
+            self._ensure_demo_appliance_hardware(lights[0])
+            hw = self._dispatch_hardware_for_appliance(lights[0], bool(payload.light1))
+            if hw is not None:
+                hw_results.append({"appliance_id": lights[0].get("id"), **hw})
+        if payload.light2 is not None and len(lights) > 1:
+            lights[1]["status"] = bool(payload.light2)
+            self._ensure_demo_appliance_hardware(lights[1])
+            hw = self._dispatch_hardware_for_appliance(lights[1], bool(payload.light2))
+            if hw is not None:
+                hw_results.append({"appliance_id": lights[1].get("id"), **hw})
+        if payload.fan is not None:
+            hw_results.extend(self._set_demo_channel("fan", payload.fan))
+        if payload.ac is not None:
+            hw_results.extend(self._set_demo_channel("ac", payload.ac))
+        if payload.category and payload.state is not None:
+            hw_results.extend(self._set_demo_channel(payload.category.strip().lower(), payload.state))
+        self._save_state()
+        hw_summary = None
+        if hw_results:
+            hw_summary = {
+                "sent": any(r.get("sent") for r in hw_results),
+                "ok": all(r.get("ok") for r in hw_results),
+                "results": hw_results,
+            }
+        return self.get_demo_room_status(hardware_sync=hw_summary)
+
+    def update_demo_layout(self, layout_preset: str) -> LabVIEWStatusResponse:
+        if layout_preset in ("2d", "3d"):
+            self._demo_room["layout_preset"] = layout_preset
+            self._save_state()
+        return self.get_demo_room_status()
+
+    def add_demo_appliance(
+        self,
+        dev_type: str,
+        x: Optional[float] = None,
+        y: Optional[float] = None,
+        custom_name: Optional[str] = None,
+        power_w: Optional[int] = None,
+    ) -> LabVIEWStatusResponse:
+        raw_display = (dev_type or "Device").strip()
+        raw_type = raw_display.lower()
+        alias_map = {
+            "hvac": "ac",
+            "air conditioner": "ac",
+            "fans": "fan",
+            "ceiling fan": "fan",
+            "lighting": "light",
+            "bulb": "light",
+            "lights": "light",
+            "windows": "window",
+            "smart window": "window",
+            "doors": "door",
+            "smart door": "door",
+            "curtains": "curtain",
+            "blinds": "curtain",
+            "outlet": "plug",
+            "socket": "plug",
+            "smart plug": "plug",
+            "smart tv": "tv",
+            "television": "tv",
+        }
+        slug = re.sub(r"[^a-z0-9]+", "-", raw_type).strip("-") or "custom"
+        norm = alias_map.get(raw_type, alias_map.get(slug, slug))
+        catalog = {
+            "light": ("LD", "Light", 100, {"x": 185.0, "y": 185.0}),
+            "fan": ("FN", "Fan", 75, {"x": 335.0, "y": 195.0}),
+            "ac": ("AC", "AC", 1500, {"x": 505.0, "y": 58.0}),
+            "window": ("WN", "Window", 0, {"x": 265.0, "y": 44.0}),
+            "door": ("DR", "Door", 15, {"x": 125.0, "y": 270.0}),
+            "tv": ("TV", "Smart TV", 140, {"x": 313.0, "y": 255.0}),
+            "curtain": ("CT", "Curtain", 45, {"x": 135.0, "y": 48.0}),
+            "plug": ("PL", "Smart Plug", 120, {"x": 495.0, "y": 195.0}),
+            "sensor": ("SN", "Sensor", 5, {"x": 140.0, "y": 125.0}),
+        }
+        clean_words = [w for w in re.split(r"[^a-zA-Z0-9]+", raw_display) if w]
+        auto_prefix = (
+            "".join(w[0].upper() for w in clean_words[:2])
+            if len(clean_words) >= 2
+            else (clean_words[0][:2].upper() if clean_words else "DV")
+        )
+        auto_label = raw_display.title() if raw_display else "Device"
+        prefix, base_label, default_power, def_coords = catalog.get(
+            norm, (auto_prefix, auto_label, 50, {"x": 340.0, "y": 195.0})
+        )
+        apps = self._demo_room.get("appliances", [])
+        existing_same = [a for a in apps if str(a.get("type", "")).lower() == norm]
+        used_nums = set()
+        for item in existing_same:
+            parts = str(item.get("name", "")).split()
+            if parts and parts[-1].isdigit():
+                used_nums.add(int(parts[-1]))
+        next_num = 1
+        while next_num in used_nums:
+            next_num += 1
+        label = custom_name.strip() if custom_name and custom_name.strip() else f"{base_label} {next_num}"
+        final_power = int(power_w) if power_w is not None else default_power
+        new_app = {
+            "id": f"app-demo-{norm}-{uuid.uuid4().hex[:6]}",
+            "device_code": f"{prefix}-{next_num:03d}",
+            "name": label,
+            "type": norm,
+            "type_label": base_label,
+            "status": False,
+            "power_w": final_power,
+            "in_room": True,
+            "x": float(x) if x is not None else def_coords["x"],
+            "y": float(y) if y is not None else def_coords["y"],
+        }
+        self._ensure_demo_appliance_hardware(new_app)
+        apps.append(new_app)
+        self._save_state()
+        return self.get_demo_room_status()
+
+    def delete_demo_appliance(self, appliance_id: str) -> LabVIEWStatusResponse:
+        apps = self._demo_room.get("appliances", [])
+        self._demo_room["appliances"] = [a for a in apps if a.get("id") != appliance_id]
+        self._save_state()
+        return self.get_demo_room_status()
+
+    def update_demo_placement(
+        self, appliance_id: str, req: DemoRoomPlacementRequest
+    ) -> Optional[LabVIEWStatusResponse]:
+        for app in self._demo_room.get("appliances", []):
+            if app.get("id") == appliance_id:
+                app_type = str(app.get("type", "")).lower()
+                if req.in_room is not None:
+                    app["in_room"] = bool(req.in_room)
+                    if not req.in_room:
+                        app["x"] = None
+                        app["y"] = None
+                        app["status"] = False
+                if app.get("in_room"):
+                    if req.x is not None:
+                        app["x"] = float(req.x)
+                    if req.y is not None:
+                        app["y"] = float(req.y)
+                    if app.get("x") is None or app.get("y") is None:
+                        coords = DEMO_ROOM_DEFAULT_COORDS.get(app_type, {"x": 340.0, "y": 195.0})
+                        app["x"] = coords["x"]
+                        app["y"] = coords["y"]
+                hw_sync = None
+                if req.status is not None:
+                    app["status"] = bool(req.status)
+                    self._ensure_demo_appliance_hardware(app)
+                    hw_sync = self._dispatch_hardware_for_appliance(app, bool(req.status))
+                self._save_state()
+                return self.get_demo_room_status(hardware_sync=hw_sync)
+        return None
+
+    def toggle_demo_appliance(
+        self, appliance_id: str, status: Optional[bool] = None
+    ) -> Optional[LabVIEWStatusResponse]:
+        for app in self._demo_room.get("appliances", []):
+            if app.get("id") == appliance_id:
+                app_type = str(app.get("type", "")).lower()
+                next_state = (not bool(app.get("status"))) if status is None else bool(status)
+                app["status"] = next_state
+                if next_state and not app.get("in_room"):
+                    app["in_room"] = True
+                    if app.get("x") is None or app.get("y") is None:
+                        coords = DEMO_ROOM_DEFAULT_COORDS.get(app_type, {"x": 340.0, "y": 195.0})
+                        app["x"] = coords["x"]
+                        app["y"] = coords["y"]
+                self._ensure_demo_appliance_hardware(app)
+                hw_sync = self._dispatch_hardware_for_appliance(app, next_state)
+                self._save_state()
+                return self.get_demo_room_status(hardware_sync=hw_sync)
+        return None
+
+    def reset_demo_room(self) -> LabVIEWStatusResponse:
+        starter = self._default_demo_appliances()
+        self._demo_room["appliances"] = starter
+        self._sync_active_demo_layout_storage()
+        self._save_state()
+        return self.get_demo_room_status()
+
+    def add_demo_custom_layout(
+        self,
+        name: str,
+        layout_data: bytes,
+        layout_extension: str,
+        include_starter_devices: bool = True,
+    ) -> LabVIEWStatusResponse:
+        self._sync_active_demo_layout_storage()
+        layout_id = f"layout-{uuid.uuid4().hex[:8]}"
+        filename = f"{layout_id}.{layout_extension}"
+        DEMO_LAYOUTS_DIR.mkdir(parents=True, exist_ok=True)
+        (DEMO_LAYOUTS_DIR / filename).write_bytes(layout_data)
+
+        starter_apps = self._default_demo_appliances() if include_starter_devices else []
+        custom_entry = {
+            "id": layout_id,
+            "name": name.strip() or "Custom Room",
+            "image_filename": filename,
+            "appliances": copy.deepcopy(starter_apps),
+        }
+        self._demo_room.setdefault("custom_layouts", []).append(custom_entry)
+        self._demo_room["active_layout_id"] = layout_id
+        self._demo_room["appliances"] = starter_apps
+        self._save_state()
+        return self.get_demo_room_status()
+
+    def get_demo_layout_image_path(self, layout_id: str) -> Optional[Path]:
+        for layout in self._demo_room.get("custom_layouts", []):
+            if layout.get("id") == layout_id and layout.get("image_filename"):
+                filename = Path(layout["image_filename"])
+                if filename.name != layout["image_filename"] or filename.suffix.lstrip(".").lower() not in ROOM_LAYOUT_EXTENSIONS:
+                    return None
+                path = DEMO_LAYOUTS_DIR / filename
+                return path if path.is_file() else None
+        return None
+
+    def select_demo_layout(self, layout_id: str) -> Optional[LabVIEWStatusResponse]:
+        self._sync_active_demo_layout_storage()
+        if layout_id == "default":
+            self._demo_room["active_layout_id"] = "default"
+            default_apps = self._demo_room.get("default_appliances")
+            self._demo_room["appliances"] = copy.deepcopy(
+                default_apps if isinstance(default_apps, list) else self._default_demo_appliances()
+            )
+            self._save_state()
+            return self.get_demo_room_status()
+
+        for layout in self._demo_room.get("custom_layouts", []):
+            if layout.get("id") == layout_id:
+                self._demo_room["active_layout_id"] = layout_id
+                saved_apps = layout.get("appliances")
+                self._demo_room["appliances"] = copy.deepcopy(
+                    saved_apps if isinstance(saved_apps, list) else self._default_demo_appliances()
+                )
+                self._save_state()
+                return self.get_demo_room_status()
+        return None
+
+    def rename_demo_custom_layout(self, layout_id: str, new_name: str) -> Optional[LabVIEWStatusResponse]:
+        clean = (new_name or "").strip()
+        if not clean or layout_id == "default":
+            return None
+        for layout in self._demo_room.get("custom_layouts", []):
+            if layout.get("id") == layout_id:
+                layout["name"] = clean
+                self._save_state()
+                return self.get_demo_room_status()
+        return None
+
+    def delete_demo_custom_layout(self, layout_id: str) -> Optional[LabVIEWStatusResponse]:
+        if layout_id == "default":
+            return None
+        custom_layouts = self._demo_room.get("custom_layouts", [])
+        target = next((l for l in custom_layouts if l.get("id") == layout_id), None)
+        if not target:
+            return None
+        self._demo_room["custom_layouts"] = [l for l in custom_layouts if l.get("id") != layout_id]
+        if target.get("image_filename"):
+            img_path = DEMO_LAYOUTS_DIR / Path(target["image_filename"]).name
+            img_path.unlink(missing_ok=True)
+        if self._demo_room.get("active_layout_id") == layout_id:
+            self._demo_room["active_layout_id"] = "default"
+            default_apps = self._demo_room.get("default_appliances")
+            self._demo_room["appliances"] = copy.deepcopy(
+                default_apps if isinstance(default_apps, list) else self._default_demo_appliances()
+            )
+        self._save_state()
+        return self.get_demo_room_status()
 
 
 building_service = BuildingService()

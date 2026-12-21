@@ -1,9 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Plus,
-  Wind,
-  Lightbulb,
-  Fan,
   Grid,
   MapPin,
   Sparkles,
@@ -23,6 +20,9 @@ import {
 } from 'lucide-react';
 import buildingService from '../../services/buildingService';
 import { vectorizeFloorPlan } from '../../utils/vectorizeFloorPlan';
+import BulbSymbol from '../common/BulbSymbol';
+import FanSymbol from '../common/FanSymbol';
+import AcSymbol from '../common/AcSymbol';
 
 function formatTemp(tempC, unit = 'C') {
   const val = Number(tempC ?? 22);
@@ -81,36 +81,12 @@ function withSequentialDeviceNames(appliances = []) {
     });
 }
 
-// Custom Fan SVG icon: stationary center hub dot + constantly spinning wings
-function FanSymbol({ className = 'w-4 h-4', spinning = false, size }) {
-  const iconDim = size || 24;
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={iconDim}
-      height={iconDim}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <g className={spinning ? 'animate-spin-fan' : undefined}>
-        <path d="M10.827 16.379a6.082 6.082 0 0 1-8.618-7.002l5.412 1.45a6.082 6.082 0 0 1 7.002-8.618l-1.45 5.412a6.082 6.082 0 0 1 8.618 7.002l-5.412-1.45a6.082 6.082 0 0 1-7.002 8.618l1.45-5.412Z" />
-      </g>
-      <path d="M12 12v.01" />
-    </svg>
-  );
-}
-
 // Icon helper by appliance type
 function getApplianceIcon(type) {
   const t = (type || '').toLowerCase();
-  if (t === 'light' || t === 'lighting') return Lightbulb;
-  if (t === 'fan' || t === 'fans') return Fan;
-  if (t === 'ac' || t === 'hvac') return Wind;
+  if (t === 'light' || t === 'lighting') return BulbSymbol;
+  if (t === 'fan' || t === 'fans') return FanSymbol;
+  if (t === 'ac' || t === 'hvac') return AcSymbol;
   if (t === 'temperature') return Thermometer;
   return Zap;
 }
@@ -219,7 +195,9 @@ export function BuildingWorkspace2D({
   onOpenAddRoom,
   roomToOpenId,
   onRoomOpened,
+  theme = 'dark',
 }) {
+  const isLightTheme = theme === 'light';
   // View mode: 'overview' or room id ('z-scrc-3', 'z-scrc-6', 'z-scrc-4', 'z-5g')
   const [activeView, setActiveView] = useState('overview');
   const showReadings = preferences?.showReadings ?? true;
@@ -246,6 +224,12 @@ export function BuildingWorkspace2D({
 
   useEffect(() => {
     if (!roomToOpenId) return;
+    if (roomToOpenId === 'overview') {
+      setActiveView('overview');
+      onSelectZone(null);
+      onRoomOpened?.();
+      return;
+    }
     const room = zones.find((zone) => zone.id === roomToOpenId);
     if (room) {
       setActiveView(room.id);
@@ -626,9 +610,21 @@ export function BuildingWorkspace2D({
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#081024] rounded-2xl border border-[#16254a] shadow-2xl overflow-hidden select-none">
+    <div
+      className={`flex flex-col h-full rounded-2xl border shadow-2xl overflow-hidden select-none transition-colors duration-200 ${
+        isLightTheme
+          ? 'bg-white border-slate-200'
+          : 'bg-[#081024] border-[#16254a]'
+      }`}
+    >
       {/* Top Workspace Navigation Toolbar */}
-      <div className="px-4 py-2.5 border-b border-[#16254a] flex flex-wrap items-center justify-between gap-3 bg-[#091226]">
+      <div
+        className={`px-4 py-2.5 border-b flex flex-wrap items-center justify-between gap-3 transition-colors ${
+          isLightTheme
+            ? 'bg-slate-50 border-slate-200'
+            : 'bg-[#091226] border-[#16254a]'
+        }`}
+      >
         {/* Left: Single selector for the overview and all room blueprints */}
         <div className="flex items-center gap-2 min-w-0">
           <div className="relative flex min-w-[220px] max-w-[320px] items-center rounded-xl border border-[#1b2f5c] bg-[#0c1630] text-cyan-300 transition hover:border-cyan-700">
@@ -830,7 +826,13 @@ export function BuildingWorkspace2D({
             {/* Interactive Blueprint Canvas & Drop Target */}
             <div
               className={`flex-1 relative flex items-center justify-center p-4 sm:p-6 overflow-hidden ${
-                showGrid ? 'blueprint-grid' : 'bg-[#060d1f]'
+                showGrid
+                  ? isLightTheme
+                    ? 'blueprint-grid-light'
+                    : 'blueprint-grid'
+                  : isLightTheme
+                    ? 'bg-slate-50'
+                    : 'bg-[#060d1f]'
               } ${isDraggingOverRoom ? 'bg-[#071738]/90 ring-4 ring-cyan-500/50' : ''}`}
               onDragOver={handleRoomDragOver}
               onDragLeave={handleRoomDragLeave}
@@ -1743,7 +1745,9 @@ export function BuildingWorkspace2D({
              CAMPUS FLOOR OVERVIEW
              ======================================================== */
           <div
-            className={`relative flex-1 min-h-0 overflow-hidden blueprint-grid flex items-center justify-center p-4 sm:p-6 select-none ${
+            className={`relative flex-1 min-h-0 overflow-hidden ${
+              isLightTheme ? 'blueprint-grid-light' : 'blueprint-grid'
+            } flex items-center justify-center p-4 sm:p-6 select-none ${
               isDraggingOverOverview ? 'bg-[#071738]/90 ring-4 ring-cyan-500/50' : ''
             }`}
             onDragOver={handleOverviewDragOver}

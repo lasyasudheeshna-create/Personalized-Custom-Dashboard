@@ -1,25 +1,28 @@
 import React, { useState } from 'react';
-import { X, Plus, Wind, Lightbulb, Fan, Thermometer } from 'lucide-react';
+import { X, Plus, Thermometer } from 'lucide-react';
+import BulbSymbol from '../common/BulbSymbol';
+import FanSymbol from '../common/FanSymbol';
+import AcSymbol from '../common/AcSymbol';
 
 const DEVICE_TYPES = [
   {
     id: 'lighting',
     label: 'Light',
-    icon: Lightbulb,
+    icon: BulbSymbol,
     description: 'Auto-named L1, L2, L3...',
     color: 'text-amber-400 bg-[#2d210b] border-amber-700/60',
   },
   {
     id: 'hvac',
     label: 'AC',
-    icon: Wind,
+    icon: AcSymbol,
     description: 'Air Conditioner unit',
     color: 'text-sky-400 bg-[#0f2754] border-blue-700/60',
   },
   {
     id: 'fan',
     label: 'Fan',
-    icon: Fan,
+    icon: FanSymbol,
     description: 'Auto-named F1, F2, F3...',
     color: 'text-teal-300 bg-[#0c2f33] border-teal-700/60',
   },

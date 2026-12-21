@@ -1,7 +1,8 @@
 import React from 'react';
 import Card from '../common/Card';
 import Badge from '../common/Badge';
-import { Power, Lightbulb, Thermometer, Sliders, Star } from 'lucide-react';
+import { Power, Thermometer, Sliders, Star } from 'lucide-react';
+import BulbSymbol from '../common/BulbSymbol';
 
 export function QuickControls({ zones = [], favoriteZoneIds = [], onSelectZone, onToggleDevice }) {
   const favoriteZones = zones.filter((z) => favoriteZoneIds.includes(z.id));
@@ -64,7 +65,7 @@ export function QuickControls({ zones = [], favoriteZoneIds = [], onSelectZone, 
                       : 'bg-slate-800 text-slate-500 border-slate-700'
                   }`}
                 >
-                  <Lightbulb className="w-3.5 h-3.5" />
+                  <BulbSymbol className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
