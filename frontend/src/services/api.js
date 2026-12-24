@@ -2,15 +2,10 @@ import axios from 'axios';
 
 /**
  * Axios client instance for BuildIQ Backend API
- * Automatically points to FastAPI backend on port 8000 (configurable via VITE_API_BASE_URL)
+ * Uses same-origin '/api' (proxied by Vite to FastAPI on port 8000) unless overridden via VITE_API_BASE_URL.
  */
-const apiHost =
-  typeof window !== 'undefined' && window.location.hostname
-    ? window.location.hostname
-    : 'localhost';
-
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || `http://${apiHost}:8000/api`,
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',

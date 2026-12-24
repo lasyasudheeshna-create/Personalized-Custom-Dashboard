@@ -691,6 +691,7 @@ export function DemoRoomLabVIEW({ theme = 'light' }) {
     humidityPct: 62,
   });
   const [lastUpdated, setLastUpdated] = useState(() => new Date());
+  const [isBackendConnected, setIsBackendConnected] = useState(true);
   const [movingId, setMovingId] = useState(null);
 
   const floorSvgRef = useRef(null);
@@ -734,8 +735,9 @@ export function DemoRoomLabVIEW({ theme = 'light' }) {
     try {
       const data = await demoRoomService.getStatus();
       applyServerSnapshot(data);
+      setIsBackendConnected(true);
     } catch {
-      // Keep local interactive state if backend momentarily unavailable
+      setIsBackendConnected(false);
     }
   }, [applyServerSnapshot]);
 
@@ -1466,6 +1468,32 @@ export function DemoRoomLabVIEW({ theme = 'light' }) {
                 )}
               </div>
 
+              {/* Direct Quick Room Switcher Pills so all imported rooms stay visible */}
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <span className={`text-[11px] font-bold uppercase tracking-wider mr-0.5 ${subTextColor}`}>
+                  Rooms:
+                </span>
+                {layouts.map((layout) => {
+                  const isActive = layout.id === activeLayoutId;
+                  return (
+                    <button
+                      key={`pill-${layout.id}`}
+                      type="button"
+                      onClick={() => handleSelectLayout(layout.id)}
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ${
+                        isActive
+                          ? 'bg-blue-600 text-white border-blue-600 shadow-xs'
+                          : isDark
+                            ? 'bg-[#0e1d40] text-slate-300 hover:text-white border-[#213b73] hover:border-cyan-400/60'
+                            : 'bg-slate-100 text-slate-700 hover:text-slate-900 border-slate-200 hover:bg-slate-200/70'
+                      }`}
+                    >
+                      {layout.name}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -2184,17 +2212,23 @@ export function DemoRoomLabVIEW({ theme = 'light' }) {
 
           {/* Connection Status */}
           <div className="flex items-center gap-2.5">
-            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+            <CheckCircle2
+              className={`w-4 h-4 shrink-0 ${isBackendConnected ? 'text-emerald-500' : 'text-amber-500'}`}
+            />
             <div>
               <div className={`text-[11px] font-medium ${subTextColor}`}>Connection Status</div>
               <span
                 className={`inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${
-                  isDark
-                    ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
-                    : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                  isBackendConnected
+                    ? isDark
+                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35'
+                      : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                    : isDark
+                      ? 'bg-amber-500/15 text-amber-300 border-amber-500/35'
+                      : 'bg-amber-50 text-amber-700 border-amber-200'
                 }`}
               >
-                Connected
+                {isBackendConnected ? 'Connected' : 'Reconnecting...'}
               </span>
             </div>
           </div>

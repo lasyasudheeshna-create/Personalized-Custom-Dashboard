@@ -112,6 +112,7 @@ export function App() {
       <Header
         onOpenMenu={() => setIsMenuOpen((prev) => !prev)}
         activePage={activePage}
+        onSelectPage={(page) => (page === 'demo' ? handleSelectDemoRoom() : handleSelectOverviewSynced())}
         theme={theme}
         onChangeTheme={handleChangeTheme}
       />

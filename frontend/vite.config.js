@@ -8,6 +8,10 @@ export default defineConfig({
     port: 5173,
     host: true,
     proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8010',
+        changeOrigin: true,
+      },
       '/feturtles-api': {
         target: 'http://10.4.21.219:8611',
         changeOrigin: true,

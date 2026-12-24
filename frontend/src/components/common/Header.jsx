@@ -4,6 +4,7 @@ import { Building2, ChevronDown, Menu, Sun, Moon } from 'lucide-react';
 export function Header({
   onOpenMenu,
   activePage = 'overview',
+  onSelectPage,
   theme = 'dark',
   onChangeTheme,
 }) {
@@ -59,8 +60,8 @@ export function Header({
           </div>
         </div>
 
-        {/* Center / Middle Section: Dashboard heading */}
-        <div className="flex-1 flex items-center justify-center gap-2.5 text-center px-2">
+        {/* Center / Middle Section: Dashboard heading + Quick Overview/Demo Switcher */}
+        <div className="flex-1 flex items-center justify-center gap-3 text-center px-2">
           <h1
             className={`text-base sm:text-xl lg:text-2xl font-extrabold tracking-wide whitespace-nowrap ${
               isLight ? 'text-slate-900' : 'text-white'
@@ -68,16 +69,43 @@ export function Header({
           >
             Personalized Dashboard
           </h1>
-          {activePage === 'demo' && (
-            <span
-              className={`hidden md:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
+          {typeof onSelectPage === 'function' && (
+            <div
+              role="group"
+              aria-label="Dashboard view switcher"
+              className={`flex items-center p-0.5 rounded-full border transition-colors ${
                 isLight
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
+                  ? 'bg-slate-100 border-slate-200'
+                  : 'bg-[#0d1832] border-[#1d3261]'
               }`}
             >
-              Demo Room • LabVIEW VI
-            </span>
+              <button
+                type="button"
+                onClick={() => onSelectPage('overview')}
+                className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
+                  activePage !== 'demo'
+                    ? 'bg-blue-600 text-white shadow-xs'
+                    : isLight
+                      ? 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Overview
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelectPage('demo')}
+                className={`px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ${
+                  activePage === 'demo'
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : isLight
+                      ? 'text-slate-600 hover:text-slate-900'
+                      : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                Demo Room
+              </button>
+            </div>
           )}
         </div>
 

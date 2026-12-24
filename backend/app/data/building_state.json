@@ -562,7 +562,7 @@
     "code": "DEMO-01",
     "type": "LabVIEW Interactive Demo Room",
     "layout_preset": "2d",
-    "active_layout_id": "layout-ac5e91f6",
+    "active_layout_id": "layout-3f9c06de",
     "custom_layouts": [
       {
         "id": "layout-3f9c06de",
@@ -577,8 +577,8 @@
             "status": true,
             "power_w": 100,
             "in_room": true,
-            "x": 472.0,
-            "y": 252.0
+            "x": 496.0,
+            "y": 269.0
           },
           {
             "id": "app-demo-fan-1",
@@ -588,8 +588,8 @@
             "status": true,
             "power_w": 75,
             "in_room": true,
-            "x": 409.0,
-            "y": 149.0
+            "x": 441.0,
+            "y": 228.0
           },
           {
             "id": "app-demo-light-09791d",
@@ -618,8 +618,8 @@
             "status": true,
             "power_w": 100,
             "in_room": true,
-            "x": 126.0,
-            "y": 357.0
+            "x": 315.0,
+            "y": 264.0
           },
           {
             "id": "app-demo-light-2",
@@ -629,8 +629,8 @@
             "status": false,
             "power_w": 100,
             "in_room": true,
-            "x": 162.0,
-            "y": 353.0
+            "x": 268.0,
+            "y": 282.0
           },
           {
             "id": "app-demo-fan-1",
@@ -640,8 +640,8 @@
             "status": true,
             "power_w": 75,
             "in_room": true,
-            "x": 204.0,
-            "y": 346.0
+            "x": 363.0,
+            "y": 197.0
           },
           {
             "id": "app-demo-ac-1",
@@ -652,6 +652,18 @@
             "power_w": 1500,
             "in_room": true,
             "x": 580.0,
+            "y": 48.0
+          },
+          {
+            "id": "app-demo-ac-5ff1f1",
+            "device_code": "AC-002",
+            "name": "AC 2",
+            "type": "ac",
+            "type_label": "AC",
+            "status": true,
+            "power_w": 1500,
+            "in_room": true,
+            "x": 289.0,
             "y": 48.0
           }
         ]
@@ -887,13 +899,8 @@
         "status": true,
         "power_w": 100,
         "in_room": true,
-        "x": 320.0,
-        "y": 320.0,
-        "hardware": {
-          "id": "6aa12de34a0effb37c81c0f4",
-          "ud_id": "6aa12de34a0effb37c81c0ec",
-          "switch_no": 2
-        }
+        "x": 496.0,
+        "y": 269.0
       },
       {
         "id": "app-demo-fan-1",
@@ -903,56 +910,11 @@
         "status": true,
         "power_w": 75,
         "in_room": true,
-        "x": 492.0,
-        "y": 330.0,
-        "hardware": {
-          "id": "6aa12de34a0effb37c81c110",
-          "ud_id": "6aa12de34a0effb37c81c0ec",
-          "switch_no": 9
-        }
+        "x": 441.0,
+        "y": 228.0
       },
       {
-        "id": "app-demo-fan-2",
-        "device_code": "FN-002",
-        "name": "Fan 2",
-        "type": "fan",
-        "type_label": "Fan",
-        "status": false,
-        "power_w": 75,
-        "in_room": true,
-        "x": 335.0,
-        "y": 195.0,
-        "hardware": {
-          "id": "6aa12de34a0effb37c81c0f8",
-          "ud_id": "6aa12de34a0effb37c81c0ec",
-          "switch_no": 3
-        }
-      },
-      {
-        "id": "app-demo-ac-1",
-        "device_code": "AC-001",
-        "name": "AC 1",
-        "type": "ac",
-        "status": false,
-        "power_w": 1500,
-        "in_room": true,
-        "x": 513.0,
-        "y": 50.0
-      },
-      {
-        "id": "app-demo-fan-19aaff",
-        "device_code": "FN-003",
-        "name": "Fan 3",
-        "type": "fan",
-        "type_label": "Fan",
-        "status": false,
-        "power_w": 75,
-        "in_room": true,
-        "x": 548.0,
-        "y": 270.0
-      },
-      {
-        "id": "app-demo-light-f24811",
+        "id": "app-demo-light-09791d",
         "device_code": "LD-001",
         "name": "Light 1",
         "type": "light",
@@ -960,25 +922,8 @@
         "status": true,
         "power_w": 100,
         "in_room": true,
-        "x": 357.0,
-        "y": 262.0,
-        "hardware": {
-          "id": "6aa12de34a0effb37c81c0f0",
-          "ud_id": "6aa12de34a0effb37c81c0ec",
-          "switch_no": 1
-        }
-      },
-      {
-        "id": "app-demo-fan-150d62",
-        "device_code": "FN-004",
-        "name": "Fan 4",
-        "type": "fan",
-        "type_label": "Fan",
-        "status": false,
-        "power_w": 75,
-        "in_room": true,
-        "x": 452.0,
-        "y": 297.0
+        "x": 225.0,
+        "y": 142.0
       }
     ]
   }
